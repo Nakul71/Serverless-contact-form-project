@@ -1,0 +1,5 @@
+com\example\contactform\Handler.class
+com\example\contactform\Handler$1.class
+com\example\contactform\S3Service.class
+com\example\contactform\SesService.class
+com\example\contactform\DynamoDbService.class

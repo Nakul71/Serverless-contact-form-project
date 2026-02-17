@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f4; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .form-container { background: #fff; padding: 2em; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 100%; max-width: 500px; }
+        h2 { text-align: center; margin-bottom: 1em; color: #333; }
+        .form-group { margin-bottom: 1em; }
+        label { display: block; margin-bottom: .5em; color: #666; }
+        input, textarea { width: 100%; padding: .8em; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        button { width: 100%; padding: 1em; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 1em; }
+        button:hover { background-color: #0056b3; }
+        #status-message { text-align: center; margin-top: 1em; font-weight: bold; min-height: 1.2em; }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+<div class="form-container">
+    <h2>Contact Us</h2>
+    <form id="contact-form">
+        <div class="form-group">
+            <label for="name">Name:</label>
+            <input type="text" id="name" name="name" required>
+        </div>
+        <div class="form-group">
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" required>
+        </div>
+        <div class="form-group">
+            <label for="message">Message:</label>
+            <textarea id="message" name="message" rows="5" required></textarea>
+        </div>
+        <div class="form-group">
+            <label for="file">Attach File (Optional):</label>
+            <input type="file" id="file" name="file">
+        </div>
+        <button type="submit" id="submit-btn">Submit</button>
+        <div id="status-message"></div>
+    </form>
+</div>
+
+<script>
+    document.getElementById('contact-form').addEventListener('submit', async function(event) {
+        event.preventDefault();
+
+        const form = event.target;
+        const submitBtn = document.getElementById('submit-btn');
+        const statusMessage = document.getElementById('status-message');
+
+        // --- IMPORTANT: PASTE YOUR API URL HERE ---
+        const apiEndpoint = 'https://1mwoghzjf5.execute-api.ap-south-1.amazonaws.com/prod/submit';
+
+        if (apiEndpoint === 'YOUR_API_GATEWAY_ENDPOINT_URL') {
+            statusMessage.textContent = 'Error: API endpoint URL is not configured.';
+            statusMessage.className = 'error';
+            return;
+        }
+
+        const formData = new FormData(form);
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting...';
+        statusMessage.textContent = '';
+        statusMessage.className = '';
+
+        try {
+            const response = await fetch(apiEndpoint, {
+                method: 'POST',
+                body: formData,
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                statusMessage.textContent = 'Success! Your form has been submitted.';
+                statusMessage.className = 'success';
+                form.reset();
+            } else {
+                statusMessage.textContent = `Error: ${result.error || 'An unknown error occurred.'}`;
+                statusMessage.className = 'error';
+            }
+        } catch (error) {
+            console.error('Submission error:', error);
+            statusMessage.textContent = 'A network error occurred. Please try again.';
+            statusMessage.className = 'error';
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit';
+        }
+    });
+</script>
+</body>
+</html>
